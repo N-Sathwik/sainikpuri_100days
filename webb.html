@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FITFLIX | Precision 50</title>
+    <meta name="description" content="A 90-day, DNA-guided transformation supervised by an endocrinologist. Strictly limited to 50 slots.">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        base: '#0A0A0A',
+                        surface: '#121212',
+                        surfaceElevated: '#1A1A1A',
+                        champagne: '#C5A059',
+                        champagneMuted: 'rgba(197, 160, 89, 0.15)',
+                        textPrimary: '#F4F4F5',
+                        textSecondary: '#A1A1AA',
+                        borderSubtle: 'rgba(255, 255, 255, 0.06)'
+                    },
+                    borderRadius: {
+                        '4xl': '2.5rem',
+                        '5xl': '3rem'
+                    },
+                    letterSpacing: {
+                        'ultra': '0.3em'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Core Reset & Smoothness */
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: #0A0A0A;
+            color: #F4F4F5;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            cursor: auto;
+        }
+
+        /* Fluid Typography */
+        .fluid-title { font-size: clamp(3.5rem, 8vw, 7.5rem); line-height: 1.05; letter-spacing: -0.02em; }
+        .fluid-h2 { font-size: clamp(2rem, 5vw, 4.5rem); line-height: 1.1; }
+
+        /* Custom Soft Cursor — only on pointer devices */
+        @media (pointer: fine) {
+            body { cursor: none; }
+            a, button, input, select, textarea { cursor: none; }
+        }
+        #cursor-dot {
+            position: fixed; top: 0; left: 0; width: 8px; height: 8px;
+            background-color: #C5A059; border-radius: 50%;
+            pointer-events: none; z-index: 9999; transform: translate(-50%, -50%);
+            transition: width 0.3s ease, height 0.3s ease, background-color 0.3s ease;
+        }
+        #cursor-ring {
+            position: fixed; top: 0; left: 0; width: 44px; height: 44px;
+            border: 1px solid rgba(197, 160, 89, 0.4); border-radius: 50%;
+            pointer-events: none; z-index: 9998; transform: translate(-50%, -50%);
+            transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
+        }
+        @media (pointer: coarse) {
+            #cursor-dot, #cursor-ring { display: none; }
+        }
+
+        /* Interactive Cursor States */
+        body:has(a:hover) #cursor-dot, body:has(button:hover) #cursor-dot, body:has(input:focus) #cursor-dot {
+            width: 0px; height: 0px;
+        }
+        body:has(a:hover) #cursor-ring, body:has(button:hover) #cursor-ring, body:has(input:focus) #cursor-ring {
+            width: 64px; height: 64px; border-color: #C5A059; background-color: rgba(197, 160, 89, 0.15); backdrop-filter: blur(2px);
+        }
+
+        /* Glass & Soft Shadows */
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .card-soft {
+            background: #121212;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 2rem;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), background 0.5s ease;
+        }
+        .card-soft:hover {
+            background: #1A1A1A;
+            transform: translateY(-4px);
+        }
+
+        /* Form Inputs */
+        .input-zen {
+            width: 100%;
+            background: #0A0A0A;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 9999px;
+            padding: 1.25rem 2rem;
+            color: #F4F4F5;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            transition: all 0.4s ease;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .input-zen::placeholder { color: #A1A1AA; }
+        .input-zen:focus {
+            outline: none;
+            border-color: #C5A059;
+            box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.15);
+        }
+        /* Select option text on dark background */
+        .input-zen option {
+            background-color: #1A1A1A;
+            color: #F4F4F5;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #0A0A0A; }
+        ::-webkit-scrollbar-thumb { background: #2A2A2A; border-radius: 10px; }
+
+        /* Subtle Noise Overlay */
+        .grain {
+            position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="selection:bg-champagne selection:text-base">
+
+    <div id="cursor-dot"></div>
+    <div id="cursor-ring"></div>
+    <div class="grain"></div>
+
+    <nav id="navbar" class="fixed w-full top-0 z-40 transition-all duration-700 py-6 px-8 md:px-16 flex justify-between items-center">
+        <div class="glass-pill rounded-full px-6 py-3 flex items-center gap-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-champagne animate-pulse"></span>
+            <span class="text-[10px] tracking-widest uppercase font-medium">Cohort 01 Live</span>
+        </div>
+        <a href="#apply" class="glass-pill rounded-full px-8 py-3 text-[10px] tracking-ultra uppercase hover:bg-white hover:text-base transition-colors duration-500">
+            Request Access
+        </a>
+    </nav>
+
+    <section class="relative min-h-screen flex flex-col justify-center items-center text-center px-6 overflow-hidden pt-20">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-champagne/5 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div class="z-10 max-w-5xl mx-auto flex flex-col items-center">
+            <p class="hero-el text-[10px] tracking-ultra text-champagne uppercase mb-8">FITFLIX · Precision 50</p>
+            
+            <h1 class="hero-el fluid-title font-serif font-light mb-8">
+                The body you <br>
+                <span class="italic text-textSecondary">were coded</span> to have.
+            </h1>
+            
+            <p class="hero-el text-sm md:text-base text-textSecondary font-light leading-relaxed max-w-2xl mb-12">
+                A 90-day, DNA-guided physiological transformation, supervised by an endocrinologist. Strictly limited to 50 individuals across three distinctive tracks.
+            </p>
+
+            <div class="hero-el flex flex-col sm:flex-row items-center gap-6">
+                <button onclick="document.getElementById('apply').scrollIntoView({behavior:'smooth'});" class="bg-champagne text-[#0A0A0A] px-10 py-4 rounded-full text-xs tracking-widest uppercase font-medium hover:bg-white transition-colors duration-500 shadow-[0_0_40px_rgba(197,160,89,0.2)]">
+                    Begin Application
+                </button>
+                <a href="#science" class="px-10 py-4 rounded-full text-xs tracking-widest uppercase text-textSecondary hover:text-white transition-colors duration-500">
+                    Explore Architecture
+                </a>
+            </div>
+
+            <div class="hero-el grid grid-cols-3 gap-8 md:gap-24 mt-24 border-t border-borderSubtle pt-12">
+                <div>
+                    <div class="text-3xl md:text-4xl font-serif text-white mb-2">90</div>
+                    <div class="text-[9px] tracking-ultra text-textSecondary uppercase">Days</div>
+                </div>
+                <div>
+                    <div class="text-3xl md:text-4xl font-serif text-white mb-2">50</div>
+                    <div class="text-[9px] tracking-ultra text-textSecondary uppercase">Slots Only</div>
+                </div>
+                <div>
+                    <div class="text-3xl md:text-4xl font-serif text-champagne mb-2">₹99K</div>
+                    <div class="text-[9px] tracking-ultra text-textSecondary uppercase">MRP ₹1.5L</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-32 px-6 md:px-16">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row gap-16 items-center">
+            <div class="lg:w-1/2 reveal">
+                <div class="inline-block glass-pill rounded-full px-5 py-2 text-[9px] tracking-ultra uppercase text-textSecondary mb-8">01 / The Problem</div>
+                <h2 class="fluid-h2 font-serif font-light mb-8">
+                    You were sold a generic plan for an <span class="italic text-champagne">unrepeatable</span> body.
+                </h2>
+                <div class="space-y-6 text-sm text-textSecondary font-light leading-relaxed">
+                    <p>Every diet you have ever followed was written for a population — not for you. Every workout, calibrated for an average. Every medication, for a symptom.</p>
+                    <p class="text-textPrimary">The Precision 50 begins with one premise: there is no average human. There is only your DNA, your hormones, your story — and a 90-day architecture we build around them.</p>
+                </div>
+            </div>
+            
+            <div class="lg:w-1/2 w-full flex justify-center reveal">
+                <div class="relative w-full max-w-md rounded-[3rem] bg-[#111111] border border-white/[0.06] overflow-hidden p-8" style="aspect-ratio:1">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-[rgba(197,160,89,0.06)] to-transparent pointer-events-none"></div>
+                    <!-- Chart Header -->
+                    <div class="relative z-10 mb-4 flex justify-between items-start">
+                        <div>
+                            <p class="text-[9px] tracking-[0.25em] uppercase text-[#A1A1AA] mb-1">Body Composition</p>
+                            <p class="text-xs font-serif text-[#F4F4F5]">90-Day Transformation</p>
+                        </div>
+                        <span class="text-[8px] tracking-widest uppercase px-3 py-1 rounded-full border border-[rgba(197,160,89,0.3)] text-[#C5A059]">Live</span>
+                    </div>
+                    <!-- SVG Graph -->
+                    <svg id="bioGraph" viewBox="0 0 340 180" class="w-full relative z-10" preserveAspectRatio="xMidYMid meet">
+                        <defs>
+                            <linearGradient id="champFill" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#C5A059" stop-opacity="0.35"/>
+                                <stop offset="100%" stop-color="#C5A059" stop-opacity="0"/>
+                            </linearGradient>
+                            <linearGradient id="blueFill" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#6BA3BE" stop-opacity="0.25"/>
+                                <stop offset="100%" stop-color="#6BA3BE" stop-opacity="0"/>
+                            </linearGradient>
+                            <clipPath id="graphClip">
+                                <rect x="0" y="0" width="340" height="180" rx="0"/>
+                            </clipPath>
+                        </defs>
+                        <!-- Grid lines -->
+                        <line x1="0" y1="36" x2="340" y2="36" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                        <line x1="0" y1="72" x2="340" y2="72" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                        <line x1="0" y1="108" x2="340" y2="108" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                        <line x1="0" y1="144" x2="340" y2="144" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                        <!-- Y labels -->
+                        <text x="0" y="33" font-size="8" fill="rgba(161,161,170,0.6)" font-family="Inter,sans-serif">25%</text>
+                        <text x="0" y="69" font-size="8" fill="rgba(161,161,170,0.6)" font-family="Inter,sans-serif">20%</text>
+                        <text x="0" y="105" font-size="8" fill="rgba(161,161,170,0.6)" font-family="Inter,sans-serif">15%</text>
+                        <text x="0" y="141" font-size="8" fill="rgba(161,161,170,0.6)" font-family="Inter,sans-serif">10%</text>
+                        <!-- X labels -->
+                        <text x="28" y="175" font-size="8" fill="rgba(161,161,170,0.6)" font-family="Inter,sans-serif" text-anchor="middle">D0</text>
+                        <text x="95" y="175" font-size="8" fill="rgba(161,161,170,0.6)" font-family="Inter,sans-serif" text-anchor="middle">D30</text>
+                        <text x="185" y="175" font-size="8" fill="rgba(161,161,170,0.6)" font-family="Inter,sans-serif" text-anchor="middle">D60</text>
+                        <text x="310" y="175" font-size="8" fill="rgba(161,161,170,0.6)" font-family="Inter,sans-serif" text-anchor="middle">D90</text>
+                        <!-- Fat % curve (decreasing) fill -->
+                        <path id="fatFill" clip-path="url(#graphClip)" d="M28,28 C60,30 80,50 95,70 C115,95 145,118 185,126 C225,134 270,138 310,140 L310,180 L28,180 Z" fill="url(#champFill)" opacity="0"/>
+                        <!-- Muscle % curve (increasing) fill -->
+                        <path id="muscleFill" clip-path="url(#graphClip)" d="M28,148 C60,145 80,138 95,128 C120,114 150,100 185,90 C220,80 265,72 310,66 L310,180 L28,180 Z" fill="url(#blueFill)" opacity="0"/>
+                        <!-- Fat % curve line -->
+                        <path id="fatLine" d="M28,28 C60,30 80,50 95,70 C115,95 145,118 185,126 C225,134 270,138 310,140" fill="none" stroke="#C5A059" stroke-width="2" stroke-linecap="round" stroke-dasharray="380" stroke-dashoffset="380"/>
+                        <!-- Muscle % curve line -->
+                        <path id="muscleLine" d="M28,148 C60,145 80,138 95,128 C120,114 150,100 185,90 C220,80 265,72 310,66" fill="none" stroke="#6BA3BE" stroke-width="2" stroke-linecap="round" stroke-dasharray="320" stroke-dashoffset="320"/>
+                        <!-- End dots -->
+                        <circle id="fatDot" cx="310" cy="140" r="4" fill="#C5A059" opacity="0"/>
+                        <circle id="muscleDot" cx="310" cy="66" r="4" fill="#6BA3BE" opacity="0"/>
+                    </svg>
+                    <!-- Legend -->
+                    <div class="relative z-10 flex gap-6 mt-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-0.5 rounded-full" style="background:#C5A059"></span>
+                            <span class="text-[8px] tracking-widest uppercase text-[#A1A1AA]">Fat %</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-0.5 rounded-full" style="background:#6BA3BE"></span>
+                            <span class="text-[8px] tracking-widest uppercase text-[#A1A1AA]">Muscle %</span>
+                        </div>
+                        <div class="ml-auto text-[8px] tracking-widest uppercase text-[#C5A059]">60+ Markers</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="science" class="py-32 px-6 md:px-16 bg-surface">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto mb-24 reveal">
+                <div class="inline-block glass-pill rounded-full px-5 py-2 text-[9px] tracking-ultra uppercase text-textSecondary mb-8">02 / The Science</div>
+                <h2 class="fluid-h2 font-serif font-light mb-8">A blueprint, <span class="italic text-textSecondary">not a guess.</span></h2>
+                <p class="text-sm text-textSecondary font-light leading-relaxed">
+                    Your saliva sample is decoded across 60+ markers — metabolism, insulin sensitivity, fat oxidation, muscle fiber composition, recovery, micronutrient absorption. The result dictates your exact operational protocol.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 reveal">
+                <div class="card-soft p-10">
+                    <div class="w-12 h-12 rounded-full bg-champagne/10 flex items-center justify-center text-champagne mb-8 font-serif text-xl">01</div>
+                    <h3 class="text-2xl font-serif mb-3">60+</h3>
+                    <p class="text-[10px] tracking-ultra text-textSecondary uppercase mb-4">Markers Decoded</p>
+                    <p class="text-xs text-textSecondary font-light leading-relaxed">Genetic decoding across metabolism, hormones, and recovery pathways.</p>
+                </div>
+                <div class="card-soft p-10">
+                    <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-white mb-8 font-serif text-xl">02</div>
+                    <h3 class="text-2xl font-serif mb-3">MD</h3>
+                    <p class="text-[10px] tracking-ultra text-textSecondary uppercase mb-4">Led Program</p>
+                    <p class="text-xs text-textSecondary font-light leading-relaxed">Endocrinologist-supervised protocol. Absolute clinical precision.</p>
+                </div>
+                <div class="card-soft p-10">
+                    <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-white mb-8 font-serif text-xl">03</div>
+                    <h3 class="text-2xl font-serif mb-3">24/7</h3>
+                    <p class="text-[10px] tracking-ultra text-textSecondary uppercase mb-4">Data Tracking</p>
+                    <p class="text-xs text-textSecondary font-light leading-relaxed">Native biometric tracking integrating seamlessly with your lifestyle.</p>
+                </div>
+                <div class="card-soft p-10">
+                    <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-white mb-8 font-serif text-xl">04</div>
+                    <h3 class="text-2xl font-serif mb-3">90d</h3>
+                    <p class="text-[10px] tracking-ultra text-textSecondary uppercase mb-4">Hormone Protocol</p>
+                    <p class="text-xs text-textSecondary font-light leading-relaxed">Longevity-grade hormone optimisation for irreversible adaptation.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-32 px-6 md:px-16">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-20 reveal flex flex-col lg:flex-row gap-12 items-center">
+                <!-- Left: heading -->
+                <div class="lg:w-1/2">
+                    <div class="inline-block glass-pill rounded-full px-5 py-2 text-[9px] tracking-ultra uppercase text-textSecondary mb-8">03 / Architecture</div>
+                    <h2 class="fluid-h2 font-serif font-light">Choose your <br><span class="italic text-champagne">90-day outcome.</span></h2>
+                </div>
+                <!-- Right: slot availability visual -->
+                <div class="lg:w-1/2 w-full">
+                    <div class="rounded-3xl bg-[#121212] border border-white/[0.06] p-8 space-y-5">
+                        <p class="text-[9px] tracking-[0.25em] uppercase text-[#A1A1AA] mb-6">Slot Availability · Cohort 01</p>
+                        <!-- Track I -->
+                        <div>
+                            <div class="flex justify-between items-end mb-2">
+                                <span class="text-xs font-serif text-[#F4F4F5]">Track I &nbsp;<span class="italic text-[#A1A1AA] font-light">Fat Loss</span></span>
+                                <span class="text-[9px] tracking-widest text-[#A1A1AA]">13 / 20</span>
+                            </div>
+                            <div class="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                                <div class="slot-bar h-full rounded-full bg-[#C5A059]" data-pct="65" style="width:0%"></div>
+                            </div>
+                        </div>
+                        <!-- Track II -->
+                        <div>
+                            <div class="flex justify-between items-end mb-2">
+                                <span class="text-xs font-serif text-[#F4F4F5]">Track II &nbsp;<span class="italic text-[#A1A1AA] font-light">Diabetic Remission</span></span>
+                                <span class="text-[9px] tracking-widest text-[#ef4444]">16 / 20 · High Demand</span>
+                            </div>
+                            <div class="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                                <div class="slot-bar h-full rounded-full" data-pct="80" style="width:0%; background:linear-gradient(90deg,#C5A059,#ef4444aa)"></div>
+                            </div>
+                        </div>
+                        <!-- Track III -->
+                        <div>
+                            <div class="flex justify-between items-end mb-2">
+                                <span class="text-xs font-serif text-[#F4F4F5]">Track III &nbsp;<span class="italic text-[#A1A1AA] font-light">Best Physique</span></span>
+                                <span class="text-[9px] tracking-widest text-[#A1A1AA]">8 / 20</span>
+                            </div>
+                            <div class="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                                <div class="slot-bar h-full rounded-full bg-[#6BA3BE]" data-pct="40" style="width:0%"></div>
+                            </div>
+                        </div>
+                        <p class="text-[8px] tracking-widest uppercase text-[#A1A1AA] pt-2 border-t border-white/[0.05]">50 total slots · closes at capacity</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 reveal">
+                <div class="card-soft p-12 flex flex-col h-full relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-borderSubtle to-transparent group-hover:via-champagne transition-all duration-700"></div>
+                    <div class="flex justify-between items-start mb-12">
+                        <span class="text-xl font-serif text-champagne">I</span>
+                        <div class="glass-pill rounded-full px-4 py-1.5 text-[9px] tracking-widest text-textSecondary">13 / 20 Claimed</div>
+                    </div>
+                    <h3 class="text-3xl font-serif mb-4">Fat Loss</h3>
+                    <p class="text-sm text-textSecondary font-light leading-relaxed flex-grow mb-12">
+                        Reset metabolism through DNA-led nutrition. We analyze carbohydrate vs. fat oxidation rates to deploy the exact nutritional architecture your body requires.
+                    </p>
+                    <button onclick="selectTrack('Fat Loss')" class="self-start text-[10px] tracking-ultra uppercase text-textPrimary hover:text-champagne transition-colors pb-2 border-b border-borderSubtle hover:border-champagne">
+                        Select Track
+                    </button>
+                </div>
+
+                <div class="card-soft p-12 flex flex-col h-full relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 bg-champagne text-[#0A0A0A] text-[8px] tracking-ultra uppercase px-4 py-2 rounded-bl-2xl font-medium">High Demand</div>
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-borderSubtle to-transparent group-hover:via-champagne transition-all duration-700"></div>
+                    <div class="flex justify-between items-start mb-12">
+                        <span class="text-xl font-serif text-champagne">II</span>
+                        <div class="glass-pill rounded-full px-4 py-1.5 text-[9px] tracking-widest text-textSecondary">16 / 20 Claimed</div>
+                    </div>
+                    <h3 class="text-3xl font-serif mb-4">Diabetic Remission</h3>
+                    <p class="text-sm text-textSecondary font-light leading-relaxed flex-grow mb-12">
+                        Endocrinologist-supervised reversal of insulin resistance. Designed specifically for individuals ready to reclaim their physiological freedom.
+                    </p>
+                    <button onclick="selectTrack('Diabetic Remission')" class="self-start text-[10px] tracking-ultra uppercase text-textPrimary hover:text-champagne transition-colors pb-2 border-b border-borderSubtle hover:border-champagne">
+                        Select Track
+                    </button>
+                </div>
+
+                <div class="card-soft p-12 flex flex-col h-full relative overflow-hidden group">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-borderSubtle to-transparent group-hover:via-champagne transition-all duration-700"></div>
+                    <div class="flex justify-between items-start mb-12">
+                        <span class="text-xl font-serif text-champagne">III</span>
+                        <div class="glass-pill rounded-full px-4 py-1.5 text-[9px] tracking-widest text-textSecondary">8 / 20 Claimed</div>
+                    </div>
+                    <h3 class="text-3xl font-serif mb-4">Best Physique</h3>
+                    <p class="text-sm text-textSecondary font-light leading-relaxed flex-grow mb-12">
+                        Production-grade hypertrophy. Train your exact muscle fiber composition for maximum aesthetic and structural adaptation.
+                    </p>
+                    <button onclick="selectTrack('Best Physique')" class="self-start text-[10px] tracking-ultra uppercase text-textPrimary hover:text-champagne transition-colors pb-2 border-b border-borderSubtle hover:border-champagne">
+                        Select Track
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-32 px-6 md:px-16 bg-surface">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20">
+            <div class="reveal">
+                <div class="inline-block glass-pill rounded-full px-5 py-2 text-[9px] tracking-ultra uppercase text-textSecondary mb-12">04 / The Value</div>
+                
+                <div class="space-y-6">
+                    <div class="glass-pill rounded-3xl p-6 flex justify-between items-center">
+                        <div>
+                            <div class="text-sm text-textPrimary">Genetic Testing</div>
+                            <div class="text-[10px] text-textSecondary mt-1">60+ specific markers</div>
+                        </div>
+                        <div class="text-sm text-textSecondary">₹20,000</div>
+                    </div>
+                    <div class="glass-pill rounded-3xl p-6 flex justify-between items-center">
+                        <div>
+                            <div class="text-sm text-textPrimary">Clinical Nutrition</div>
+                            <div class="text-[10px] text-textSecondary mt-1">Daily oversight</div>
+                        </div>
+                        <div class="text-sm text-textSecondary">₹20,000</div>
+                    </div>
+                    <div class="glass-pill rounded-3xl p-6 flex justify-between items-center">
+                        <div>
+                            <div class="text-sm text-textPrimary">Hormone Optimisation</div>
+                            <div class="text-[10px] text-textSecondary mt-1">Endocrinologist protocol</div>
+                        </div>
+                        <div class="text-sm text-textSecondary">₹75,000</div>
+                    </div>
+                    <div class="glass-pill rounded-3xl p-6 flex justify-between items-center">
+                        <div>
+                            <div class="text-sm text-textPrimary">Elite Training</div>
+                            <div class="text-[10px] text-textSecondary mt-1">Fiber-specific calibration</div>
+                        </div>
+                        <div class="text-sm text-textSecondary">₹55,000</div>
+                    </div>
+                </div>
+
+                <div class="mt-12 card-soft p-8 bg-base">
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <div class="text-[9px] tracking-ultra text-textSecondary uppercase mb-2">Market Value: <span class="line-through">₹1,70,000</span></div>
+                            <div class="text-[10px] tracking-widest text-champagne uppercase">Cohort 01 Access</div>
+                        </div>
+                        <div class="text-4xl font-serif">₹99,000</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reveal">
+                <div class="inline-block glass-pill rounded-full px-5 py-2 text-[9px] tracking-ultra uppercase text-textSecondary mb-12">05 / The Record</div>
+                
+                <div class="space-y-12">
+                    <div class="pl-8 border-l border-champagne/30">
+                        <p class="text-xl font-serif italic text-textPrimary leading-relaxed mb-4">"After 18 years on metformin, my HbA1c is 5.7. The needle is gone. This is entirely different from conventional management."</p>
+                        <p class="text-[10px] tracking-ultra text-textSecondary uppercase">Cdr. R. Sharma (Retd.) · Diabetic Remission</p>
+                    </div>
+                    <div class="pl-8 border-l border-white/10">
+                        <p class="text-xl font-serif italic text-textPrimary leading-relaxed mb-4">"I trained for 7 years guessing. The DNA architecture changed everything in 4 weeks."</p>
+                        <p class="text-[10px] tracking-ultra text-textSecondary uppercase">Kiran V. · Best Physique</p>
+                    </div>
+                    
+                    <div class="card-soft p-8 mt-12 bg-champagne/5 border-champagne/10">
+                        <p class="text-sm text-champagne font-medium mb-1">Dr. Arvind Mehta</p>
+                        <p class="text-[9px] tracking-ultra text-textSecondary uppercase mb-4">MD · Endocrinology</p>
+                        <p class="text-xs text-textSecondary font-light italic leading-relaxed">"We do not manage conditions. We reverse the systemic architecture that created them."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="apply" class="py-32 px-6 md:px-16 relative">
+        <div class="max-w-4xl mx-auto text-center mb-16 reveal">
+            <div class="inline-block glass-pill rounded-full px-5 py-2 text-[9px] tracking-ultra uppercase text-textSecondary mb-8">06 / Evaluation</div>
+            <h2 class="fluid-h2 font-serif font-light mb-6">Submit your dossier.</h2>
+            <p class="text-sm text-textSecondary font-light">Cohort 01 closes when 50 slots are filled. Submitting this form enters your data into our secure PostgreSQL infrastructure for evaluation.</p>
+        </div>
+
+        <div class="max-w-2xl mx-auto reveal relative">
+            
+            <div id="statusAlert" class="hidden mb-8 glass-pill rounded-2xl p-4 text-center text-xs tracking-widest uppercase transition-all duration-300"></div>
+
+            <form id="zenForm" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <input type="text" id="fullName" class="input-zen" placeholder="Full Legal Name" required>
+                    <input type="tel" id="contact" class="input-zen" placeholder="Primary Contact" required>
+                </div>
+                
+                <input type="email" id="email" class="input-zen" placeholder="Professional Email" required>
+                
+                <div class="relative">
+                    <select id="trackSelect" class="input-zen" required>
+                        <option value="" disabled selected>Select Desired Track</option>
+                        <option value="Fat Loss">Track I: Fat Loss</option>
+                        <option value="Diabetic Remission">Track II: Diabetic Remission</option>
+                        <option value="Best Physique">Track III: Best Physique</option>
+                    </select>
+                    <div class="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-textSecondary"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </div>
+                </div>
+
+                <div class="pt-6">
+                    <button type="submit" id="submitBtn" class="w-full bg-white text-[#0A0A0A] py-5 rounded-full text-xs tracking-ultra uppercase font-medium hover:bg-champagne transition-all duration-500 flex justify-center items-center shadow-[0_0_30px_rgba(255,255,255,0.1)]">
+                        <span>Initiate Database Sync</span>
+                    </button>
+                </div>
+            </form>
+            
+            <div class="mt-8 text-center flex items-center justify-center gap-3 text-[9px] tracking-ultra text-textSecondary uppercase">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                Secure Connection Established
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-12 px-6 md:px-16 border-t border-borderSubtle flex flex-col md:flex-row justify-between items-center gap-8 text-center md:text-left">
+        <div>
+            <div class="font-serif text-xl tracking-widest text-textPrimary mb-2">FITFLIX.</div>
+            <div class="text-[8px] tracking-ultra text-textSecondary uppercase">Endocrinologist Supervised</div>
+        </div>
+        <div class="text-[9px] tracking-ultra text-textSecondary uppercase space-y-2">
+            <p>Sainikpuri, Secunderabad, TS</p>
+            <p>© 2026 PosTron Infrastructure</p>
+        </div>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        /* Custom Cursor Logic */
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorRing = document.getElementById('cursor-ring');
+        let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+        let ringX = mouseX, ringY = mouseY;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            gsap.to(cursorDot, { x: mouseX, y: mouseY, duration: 0.1, ease: 'power2.out' });
+        });
+
+        const render = () => {
+            ringX += (mouseX - ringX) * 0.15;
+            ringY += (mouseY - ringY) * 0.15;
+            gsap.set(cursorRing, { x: ringX, y: ringY });
+            requestAnimationFrame(render);
+        };
+        requestAnimationFrame(render);
+
+        /* Navbar Blur Effect */
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.style.background = 'rgba(10, 10, 10, 0.7)';
+                nav.style.backdropFilter = 'blur(16px)';
+                nav.style.borderBottom = '1px solid rgba(255, 255, 255, 0.05)';
+            } else {
+                nav.style.background = 'transparent';
+                nav.style.backdropFilter = 'none';
+                nav.style.borderBottom = '1px solid transparent';
+            }
+        });
+
+        /* Hero Animations */
+        gsap.fromTo(".hero-el", 
+            { y: 40, opacity: 0 }, 
+            { y: 0, opacity: 1, duration: 1.5, stagger: 0.2, ease: "power3.out", delay: 0.2 }
+        );
+
+        /* Scroll Reveals */
+        gsap.utils.toArray('.reveal').forEach(el => {
+            gsap.fromTo(el, 
+                { opacity: 0, y: 30 },
+                { 
+                    opacity: 1, y: 0, duration: 1.2, ease: "power2.out",
+                    scrollTrigger: { trigger: el, start: "top 80%" }
+                }
+            );
+        });
+
+        /* SVG Bio Graph Animation */
+        ScrollTrigger.create({
+            trigger: '#bioGraph',
+            start: 'top 80%',
+            once: true,
+            onEnter: () => {
+                gsap.to('#fatLine',    { strokeDashoffset: 0, duration: 1.8, ease: 'power2.out' });
+                gsap.to('#muscleLine', { strokeDashoffset: 0, duration: 1.8, ease: 'power2.out', delay: 0.2 });
+                gsap.to(['#fatFill', '#muscleFill'], { opacity: 1, duration: 1.2, ease: 'power2.out', delay: 0.6 });
+                gsap.to(['#fatDot', '#muscleDot'],   { opacity: 1, duration: 0.4, ease: 'back.out(2)', delay: 1.6 });
+            }
+        });
+
+        /* Slot Availability Bars Animation */
+        document.querySelectorAll('.slot-bar').forEach(bar => {
+            const pct = bar.dataset.pct + '%';
+            ScrollTrigger.create({
+                trigger: bar,
+                start: 'top 90%',
+                once: true,
+                onEnter: () => gsap.to(bar, { width: pct, duration: 1.4, ease: 'power3.out' })
+            });
+        });
+
+        /* Form Track Selection */
+        window.selectTrack = (trackName) => {
+            document.getElementById('trackSelect').value = trackName;
+            document.getElementById('apply').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        /* ── Storage Helpers ── */
+        const LS_KEY = 'fitflix_cohort_01';
+
+        function saveToLocal(entry) {
+            const existing = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+            existing.push(entry);
+            localStorage.setItem(LS_KEY, JSON.stringify(existing));
+            return existing.length;
+        }
+
+        /* ── Supabase Setup (fill in your credentials to enable cloud sync) ── */
+        const SUPABASE_URL = 'YOUR_PRODUCTION_URL';   // ← replace with your Supabase Project URL
+        const SUPABASE_KEY = 'YOUR_PRODUCTION_KEY';   // ← replace with your Supabase anon public key
+
+        let supabaseClient = null;
+        if (SUPABASE_URL !== 'YOUR_PRODUCTION_URL') {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        }
+
+        /* ── Form Submit Handler ── */
+        document.getElementById('zenForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn     = document.getElementById('submitBtn');
+            const statusEl = document.getElementById('statusAlert');
+            const text    = btn.querySelector('span');
+
+            text.textContent = 'Saving dossier…';
+            btn.style.opacity = '0.7';
+            btn.disabled = true;
+            statusEl.classList.add('hidden');
+
+            const payload = {
+                name:       document.getElementById('fullName').value.trim(),
+                contact:    document.getElementById('contact').value.trim(),
+                email:      document.getElementById('email').value.trim(),
+                track:      document.getElementById('trackSelect').value,
+                created_at: new Date().toISOString()
+            };
+
+            /* Always save locally first — zero data loss */
+            const totalSaved = saveToLocal(payload);
+
+            const showSuccess = (msg) => {
+                statusEl.classList.remove('hidden');
+                statusEl.style.color = '#C5A059';
+                statusEl.style.borderColor = 'rgba(197, 160, 89, 0.3)';
+                statusEl.style.backgroundColor = 'rgba(197, 160, 89, 0.05)';
+                statusEl.textContent = msg;
+            };
+            const showError = (msg) => {
+                statusEl.classList.remove('hidden');
+                statusEl.style.color = '#ef4444';
+                statusEl.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+                statusEl.style.backgroundColor = 'rgba(239, 68, 68, 0.05)';
+                statusEl.textContent = msg;
+            };
+
+            if (!supabaseClient) {
+                /* No Supabase yet — saved locally */
+                await new Promise(r => setTimeout(r, 800));
+                showSuccess(`Dossier #${totalSaved} received. Saved locally. Connect Supabase to enable cloud sync.`);
+            } else {
+                try {
+                    const { error } = await supabaseClient.from('fitflix_cohort_01').insert([payload]);
+                    if (error) throw error;
+                    showSuccess(`Dossier #${totalSaved} synced to database. Evaluation pending.`);
+                } catch (err) {
+                    /* Cloud failed but local save succeeded */
+                    showError(`Cloud sync failed (data saved locally): ${err.message}`);
+                }
+            }
+
+            e.target.reset();
+            text.textContent = 'Initiate Database Sync';
+            btn.style.opacity = '1';
+            btn.disabled = false;
+        });
+    </script>
+</body>
+</html>
